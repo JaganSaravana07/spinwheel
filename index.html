@@ -62,6 +62,9 @@ h1{font:700 clamp(34px,5vw,52px)/1.05 "Cormorant Garamond",serif;margin:0;letter
 .phone{display:flex;align-items:stretch}
 .phone span{display:grid;place-items:center;padding:0 12px;border:1.5px solid #c9d8ec;border-right:0;border-radius:12px 0 0 12px;background:var(--mist);color:var(--slate);font-weight:600;white-space:nowrap}
 .phone input{border-radius:0 12px 12px 0}
+.field .good{border-color:#2e9e6e}
+.hint-sm{margin:6px 0 0;font-size:13px;color:var(--slate)}
+.hint-sm.err{color:var(--red)}
 .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--slate);margin:4px 0 16px;cursor:pointer;line-height:1.5}
 .consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--deep);flex:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:40px;border:0;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;width:100%;text-align:center}
@@ -144,7 +147,8 @@ footer a{color:#fff}
         <form id="form" novalidate>
           <div class="field"><label for="fName">Full name</label><input id="fName" name="name" autocomplete="name" required></div>
           <div class="field"><label for="fMobile">Mobile number (WhatsApp)</label>
-            <div class="phone"><span>+91</span><input id="fMobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="17" required></div></div>
+            <div class="phone"><span>+91</span><input id="fMobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number" aria-describedby="mobHint" required></div>
+            <p class="hint-sm" id="mobHint">10 digits, starting with 6, 7, 8 or 9.</p></div>
           <div class="field"><label for="fBranch">Preferred Maynee clinic</label>
             <select id="fBranch" name="branch"><option value="">Choose a clinic (optional)</option></select></div>
           <label class="consent"><input type="checkbox" id="fConsent" required> I agree that Maynee may contact me by call or WhatsApp about this offer and store my details for it.</label>
@@ -298,15 +302,65 @@ function thanksURL(){
   return CONFIG.THANKS_PAGE + '?' + q.toString();
 }
 function goThanks(){ location.href = thanksURL(); }
-function landOn(index, animate){
-  const center = index * SEG + SEG / 2, jitter = (Math.random() - .5) * SEG * .55;
-  const base = Math.ceil(rot / 360) * 360;
-  rot = base + (animate ? 360 * 6 : 0) + (360 - center) + jitter;
-  const w = $('wheel'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  w.style.transition = animate ? `transform ${reduce ? 1.2 : 5.4}s cubic-bezier(.12,.62,.08,1)` : 'none';
-  w.style.transform = `rotate(${rot}deg)`;
+/* Mobile check: 10 digits, starts 6-9, rejects obvious fakes (9999999999, 1234567890, 9898989898, 9000000000) */
+function mobileOK(m){
+  if (!/^[6-9]\d{9}$/.test(m)) return false;
+  if (/^(\d)\1{9}$/.test(m)) return false;
+  if (/^(\d\d)\1{4}$/.test(m)) return false;
+  const counts = {}; for (const c of m) counts[c] = (counts[c] || 0) + 1;
+  if (Math.max(...Object.values(counts)) >= 8) return false;
+  if ('01234567890123456789'.includes(m) || '98765432109876543210'.includes(m)) return false;
+  return true;
+}
+function cleanMobile(v){
+  let d = String(v).replace(/\D/g, '');
+  if (d.length > 10 && d.startsWith('91')) d = d.slice(2);
+  if (d.length > 10 && d.startsWith('0')) d = d.slice(1);
+  return d.slice(0, 10);
+}
+const targetAngle = index => ((360 - (index * SEG + SEG / 2) + (Math.random() - .5) * SEG * .55) % 360 + 360) % 360;
+function setRot(a){ rot = a; $('wheel').style.transform = `rotate(${a}deg)`; }
+function landOn(index){ $('wheel').style.transition = 'none'; setRot(Math.ceil(rot / 360) * 360 + targetAngle(index)); }
+
+/* Smooth spin: speeds up, keeps turning at full speed while waiting for the server, then eases out
+   onto the offer with no pause (deceleration starts at the same speed the wheel is already turning). */
+const VMAX = 900, ACCEL = 0.55, MIN_SPIN = 1.1, DEC_TIME = 3.6;
+let eng = null;
+function startEngine(){
+  const w = $('wheel'); w.style.transition = 'none';
+  eng = { v: 0, t0: performance.now(), last: 0, target: null, dec: null, onDone: null };
+  const step = now => {
+    if (!eng) return;
+    const dt = Math.min(0.05, eng.last ? (now - eng.last) / 1000 : 0); eng.last = now;
+    if (eng.dec){
+      const p = Math.min(1, (now - eng.dec.start) / (eng.dec.T * 1000));
+      setRot(eng.dec.from + eng.dec.D * (1 - Math.pow(1 - p, 3)));
+      if (p >= 1){ const cb = eng.onDone; eng = null; if (cb) cb(); return; }
+    } else {
+      eng.v = Math.min(VMAX, eng.v + VMAX * dt / ACCEL);
+      setRot(rot + eng.v * dt);
+      if (eng.target !== null && eng.v >= VMAX && (now - eng.t0) / 1000 >= MIN_SPIN){
+        let D = ((eng.target - rot % 360) % 360 + 360) % 360;
+        while (D < VMAX * DEC_TIME / 3) D += 360;
+        eng.dec = { start: now, from: rot, D, T: 3 * D / VMAX };
+      }
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function stopEngineAt(angle, cb){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ eng = null; landOn(0); setRot(Math.ceil(rot / 360) * 360 + angle); return cb(); }
+  if (!eng) startEngine();
+  eng.target = angle; eng.onDone = cb;
 }
 
+async function postServer(payload){
+  const r = await fetch(CONFIG.ENDPOINT, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+  const raw = await r.text();
+  try { return JSON.parse(raw); } catch(e){ throw new Error('Apps Script did not return JSON (check "Who has access: Anyone" and redeploy). Got: ' + raw.slice(0, 120)); }
+}
+const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 async function askServer(){
   const r = await fetch(CONFIG.ENDPOINT, { method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
     body: JSON.stringify({ name: user.name, mobile: user.mobile, branch: user.branch, page: location.href.split('#')[0], ua: navigator.userAgent.slice(0, 120) }) });
@@ -320,24 +374,30 @@ async function askServer(){
 async function spin(){
   if (spinning || !user || result) return;
   spinning = true; $('spinBtn').disabled = true; $('hub').disabled = true; $('spinMsg').textContent = '';
-  const w = $('wheel');
-  rot += 720; w.style.transition = 'transform 1.4s cubic-bezier(.5,0,1,1)'; w.style.transform = `rotate(${rot}deg)`;
-  let res = null;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startEngine();
+  let res = null, failed = false;
   if (CONFIG.ENDPOINT){
-    try { res = await Promise.race([askServer(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000))]); }
-    catch(e){ res = null; console.error('[Maynee spin] Entry NOT saved to Google Sheet:', e && e.message); }
+    try { res = await withTimeout(askServer(), 12000); }
+    catch(e){ failed = true; console.error('[Maynee spin] Entry NOT saved to Google Sheet:', e && e.message); }
+  } else {
+    res = { index: pickLocal(), code: makeCode(), validTill: validTill(), repeat: false, local: true };
   }
-  if (!res) res = { index: pickLocal(), code: makeCode(), validTill: validTill(), repeat: false, local: true };
+  if (failed){
+    // No coupon without a saved entry: stop gently and let them try again.
+    stopEngineAt(((rot + 200) % 360), () => {
+      spinning = false; $('spinBtn').disabled = false; $('hub').disabled = false;
+      $('spinMsg').textContent = 'We could not connect just now. Please check your internet and tap Spin again.';
+    });
+    return;
+  }
   result = res;
-  if (!(res.index >= 0 && res.index < N)) result.index = 0;
-  landOn(result.index, true);
-  w.addEventListener('transitionend', function done(){
-    w.removeEventListener('transitionend', done);
+  if (!(result.index >= 0 && result.index < N)) result.index = 0;
+  stopEngineAt(targetAngle(result.index), () => {
     spinning = false;
     const o = CONFIG.OFFERS[result.index]; result.label = o.label; result.detail = o.detail;
     save(); showResult(false);
-    track('xmas_spin_result', { offer: CONFIG.OFFERS[result.index].label, code: result.code, repeat: !!result.repeat, server: !result.local });
-    setTimeout(goThanks, 1600);
+    track('xmas_spin_result', { offer: o.label, code: result.code, repeat: !!result.repeat, server: !result.local });
+    setTimeout(goThanks, 1400);
   });
 }
 
@@ -350,17 +410,40 @@ function init(){
   if (/[?&]reset=1/.test(location.search)){ try { localStorage.removeItem(STORE_KEY); } catch(e){} }
   if (!CONFIG.ENDPOINT) console.warn('[Maynee spin] CONFIG.ENDPOINT is empty: spins are not saved to Google Sheet.');
   const saved = load();
-  if (saved && saved.user && saved.result){ user = saved.user; result = saved.result; result.repeat = true; landOn(result.index, false); showResult(false); }
+  if (saved && saved.user && saved.result){ user = saved.user; result = saved.result; result.repeat = true; landOn(result.index); showResult(false); }
 
-  $('form').addEventListener('submit', e => {
+  const mob = $('fMobile'), hint = $('mobHint');
+  mob.addEventListener('input', () => {
+    const c = cleanMobile(mob.value); if (mob.value !== c) mob.value = c;
+    mob.classList.remove('bad', 'good'); hint.classList.remove('err'); hint.textContent = '10 digits, starting with 6, 7, 8 or 9.';
+    if (c.length === 10){ if (mobileOK(c)) mob.classList.add('good'); else { mob.classList.add('bad'); hint.classList.add('err'); hint.textContent = 'This does not look like a valid mobile number.'; } }
+  });
+  $('form').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('fName').value.trim().replace(/\s+/g, ' ');
-    const mobile = $('fMobile').value.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    const mobile = cleanMobile($('fMobile').value);
     const msg = $('formMsg'); [$('fName'), $('fMobile')].forEach(f => f.classList.remove('bad'));
-    if (name.length < 2){ $('fName').classList.add('bad'); $('fName').focus(); return msg.textContent = 'Please enter your name.'; }
-    if (!/^[6-9]\d{9}$/.test(mobile)){ $('fMobile').classList.add('bad'); $('fMobile').focus(); return msg.textContent = 'Please enter a valid 10-digit mobile number.'; }
+    if (name.length < 2 || !/[a-zA-Z\u0B80-\u0BFF]/.test(name)){ $('fName').classList.add('bad'); $('fName').focus(); return msg.textContent = 'Please enter your name.'; }
+    if (mobile.length !== 10){ $('fMobile').classList.add('bad'); $('fMobile').focus(); return msg.textContent = 'Please enter your 10-digit mobile number.'; }
+    if (!mobileOK(mobile)){ $('fMobile').classList.add('bad'); $('fMobile').focus(); return msg.textContent = 'Please enter a valid mobile number.'; }
     if (!$('fConsent').checked){ return msg.textContent = 'Please tick the box to continue.'; }
     msg.textContent = '';
+    const btn = $('form').querySelector('button[type=submit]');
+    if (CONFIG.ENDPOINT){
+      btn.disabled = true; btn.textContent = 'Checking…';
+      try {
+        const j = await withTimeout(postServer({ action: 'check', mobile }), 9000);
+        if (j && j.status === 'duplicate'){
+          user = { name, mobile, branch: $('fBranch').value };
+          result = { index: Number(j.offerIndex) || 0, code: String(j.code), validTill: String(j.validTill), repeat: true };
+          const o = CONFIG.OFFERS[result.index] || CONFIG.OFFERS[0]; result.label = o.label; result.detail = o.detail;
+          save(); landOn(result.index); showResult(false); track('xmas_spin_duplicate');
+          btn.disabled = false; btn.textContent = 'Unlock my spin';
+          return;
+        }
+      } catch(err){ console.warn('[Maynee spin] Number check skipped:', err && err.message); }
+      btn.disabled = false; btn.textContent = 'Unlock my spin';
+    }
     user = { name, mobile, branch: $('fBranch').value };
     $('helloName').textContent = name.split(' ')[0];
     setStep(2); track('xmas_spin_unlock', { branch: user.branch });
