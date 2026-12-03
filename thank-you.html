@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Maynee Coupon</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2350">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+<style>
+/* VOICE occasion: a warm thank-you after the Christmas spin, calm and clear about what to do next
+   IDEA a printed Christmas gift coupon handed over at the clinic counter
+   PICTURE the coupon itself: perforated ticket with the offer, code and expiry, gold stub
+   COLOUR night blue ground (same as the wheel page), white coupon, Maynee gold, Christmas red stub
+   TYPE Cormorant Garamond (Maynee display) + DM Sans (Maynee text)
+   LAYOUT one column: thanks line, coupon, three actions, how to redeem; same on phone */
+:root{color-scheme:dark;--night:#0e2350;--deep:#1a3d72;--brand:#4775bb;--gold:#e7c66b;--red:#c62a3f;--red-d:#9e1d30;--ink:#0e1a2b;--slate:#3a4d65;--line:#d6e4f7;--mist:#eef4fc;--wa:#1f9e55}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:#fff;font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;background:var(--night);
+  background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.55) 0 1.2px,transparent 2px),radial-gradient(circle at 72% 9%,rgba(255,255,255,.45) 0 1.4px,transparent 2.2px),radial-gradient(circle at 40% 62%,rgba(255,255,255,.35) 0 1px,transparent 1.8px),linear-gradient(180deg,#0e2350 0%,#1a3d72 75%,#21497f 100%);
+  background-size:180px 180px,240px 240px,150px 150px,100% 100%;background-attachment:fixed}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,4vw) 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 8px;flex-wrap:wrap}
+.brand{font:700 28px/1 "Cormorant Garamond",serif;color:#fff;text-decoration:none}
+.top-call{color:#fff;text-decoration:none;font-size:14px;font-weight:500;border:1px solid rgba(255,255,255,.3);border-radius:40px;padding:9px 16px;white-space:nowrap}
+h1{font:700 clamp(34px,6vw,48px)/1.05 "Cormorant Garamond",serif;margin:18px 0 8px;text-wrap:balance}
+.lede{margin:0 0 22px;color:rgba(255,255,255,.85);font-size:17px}
+.coupon{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 112px;background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 18px 50px rgba(5,15,35,.45);overflow:hidden}
+.c-main{padding:22px 22px 20px;border-right:2px dashed #c9d8ec;position:relative}
+.c-main::before,.c-main::after{content:"";position:absolute;right:-13px;width:24px;height:24px;border-radius:50%;background:var(--night)}
+.c-main::before{top:-12px}.c-main::after{bottom:-12px}
+.c-tag{font-size:13px;font-weight:700;color:var(--red);margin:0 0 2px}
+.c-offer{font:700 clamp(40px,9vw,58px)/1 "Cormorant Garamond",serif;color:var(--deep);margin:2px 0 4px}
+.c-detail{margin:0 0 16px;color:var(--slate);font-size:15px}
+.c-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--mist);border:1.5px dashed var(--brand);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.c-code span{font-size:13px;color:var(--slate)}
+.c-code b{font-size:22px;letter-spacing:.08em;color:var(--deep);white-space:nowrap}
+.c-meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:14px}
+.c-meta dt{color:var(--slate)}
+.c-meta dd{margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-stub{background:linear-gradient(160deg,var(--red),var(--red-d));display:grid;place-items:center;padding:16px 8px;text-align:center}
+.c-stub svg{width:58px;height:58px}
+.c-stub p{margin:8px 0 0;font:700 18px/1.1 "Cormorant Garamond",serif;color:var(--gold)}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 8px}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:12px 8px;border-radius:16px;border:0;font:700 15px/1.2 "DM Sans",sans-serif;cursor:pointer;text-decoration:none;text-align:center;color:#fff}
+.btn svg{width:24px;height:24px}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b-wa{background:var(--wa)}
+.b-call{background:var(--brand)}
+.b-copy{background:#fff;color:var(--deep)}
+.btn:hover{filter:brightness(1.07)}
+.hint{font-size:14px;color:rgba(255,255,255,.8);margin:0 0 26px}
+.status{min-height:22px;font-size:14px;color:var(--gold);margin:0 0 8px;text-align:center}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.card h2{font:700 26px/1.1 "Cormorant Garamond",serif;margin:0 0 12px;color:var(--gold)}
+.card ol{margin:0;padding-left:22px}
+.card li{margin-bottom:8px;color:rgba(255,255,255,.9)}
+details{margin:0 0 18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:20px;color:rgba(255,255,255,.82);font-size:14px}
+.back{display:inline-block;color:#fff;font-weight:600;margin-top:4px}
+footer{border-top:1px solid rgba(255,255,255,.14);padding-top:18px;color:rgba(255,255,255,.72);font-size:14px}
+footer a{color:#fff}
+.empty{background:#fff;color:var(--ink);border-radius:20px;padding:24px}
+.empty h2{font:700 28px/1.1 "Cormorant Garamond",serif;color:var(--deep);margin:0 0 8px}
+.empty a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:40px;background:var(--red);color:#fff;font-weight:700;text-decoration:none;margin-top:8px}
+@media(max-width:480px){.coupon{grid-template-columns:minmax(0,1fr) 78px}.c-main{padding:18px 16px}.c-stub svg{width:40px;height:40px}.c-stub p{font-size:15px}.btn{min-height:70px;font-size:14px}.c-code b{font-size:19px}}
+@media(max-width:340px){.actions{grid-template-columns:minmax(0,1fr)}.btn{flex-direction:row;min-height:52px}}
+
+/* Mild snowfall: behind content, no clicks, off for reduced motion */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <a class="brand" href="index (3).html">Maynee</a>
+    <a class="top-call" href="tel:+919384838505">Call +91 93848 38505</a>
+  </header>
+
+  <main id="main">
+    <h1 id="title">Thank you! Your Christmas coupon is ready</h1>
+    <p class="lede" id="lede">Save it on WhatsApp, or show the code at any Maynee clinic before it expires.</p>
+
+    <section class="coupon" aria-label="Your coupon">
+      <div class="c-main">
+        <p class="c-tag">Maynee Christmas offer</p>
+        <p class="c-offer" id="offer"></p>
+        <p class="c-detail" id="detail"></p>
+        <div class="c-code"><span>Coupon code</span><b id="code"></b></div>
+        <dl class="c-meta">
+          <dt>Valid till</dt><dd id="valid"></dd>
+          <dt id="nameL">Name</dt><dd id="name"></dd>
+          <dt id="mobL">Mobile</dt><dd id="mob"></dd>
+        </dl>
+      </div>
+      <div class="c-stub" aria-hidden="true">
+        <div>
+          <svg viewBox="0 0 64 64"><rect x="10" y="26" width="44" height="30" rx="3" fill="#e7c66b"/><rect x="6" y="18" width="52" height="10" rx="3" fill="#f3dc92"/><rect x="29" y="18" width="6" height="38" fill="#c62a3f" opacity=".85"/><path d="M32 18c-6-10-16-10-14-3 1 4 8 4 14 3zm0 0c6-10 16-10 14-3-1 4-8 4-14 3z" fill="none" stroke="#f3dc92" stroke-width="3"/></svg>
+          <p>Merry Christmas</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <a class="btn b-wa" id="waBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+      <a class="btn b-call" id="callBtn" href="tel:+919384838505"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.8 2z"/></svg>Call to book</a>
+      <button class="btn b-copy" id="copyBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="copyTxt">Copy code</span></button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="hint">WhatsApp opens a chat with Maynee (+91 86808 68008) with your coupon details ready to send, so the coupon stays saved in your WhatsApp. Call us on +91 93848 38505.</p>
+
+    <section class="card" aria-labelledby="howTitle">
+      <h2 id="howTitle">How to use your coupon</h2>
+      <ol>
+        <li>Send it to Maynee on WhatsApp or call to book a consultation.</li>
+        <li>Visit any Maynee clinic on or before <b id="valid2"></b>.</li>
+        <li>Show your coupon code at the reception before your treatment.</li>
+      </ol>
+    </section>
+
+    <details>
+      <summary>Offer terms and conditions</summary>
+      <ul>
+        <li>One coupon per mobile number. Valid for 7 days from the spin date shown above.</li>
+        <li>Redeem at any Maynee clinic with this code. Treatment only after a consultation.</li>
+        <li>Cannot be exchanged for cash or combined with other offers. T&amp;C apply.</li>
+      </ul>
+    </details>
+    <a class="back" href="index (3).html">Back to the spin wheel</a>
+  </main>
+
+  <footer>
+    <p>Maynee Skin, Hair &amp; Slimming Clinic: Porur, Nungambakkam, Velachery, OMR, Ambattur, Madurai, Trichy and Coimbatore.</p>
+  </footer>
+</div>
+
+<script>
+{
+const WHATSAPP = '918680868008', PHONE_TEL = '+919384838505';
+const STORE_KEY = 'maynee_xmas_spin_2026';
+const $ = id => document.getElementById(id);
+const setText = (id, v) => { $(id).textContent = v; };
+
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch(e){}
+const q = new URLSearchParams(location.search);
+const r = (saved && saved.result) || {};
+const u = (saved && saved.user) || {};
+const data = {
+  code: q.get('c') || r.code || '',
+  offer: q.get('o') || r.label || '',
+  detail: q.get('d') || r.detail || '',
+  valid: q.get('v') || r.validTill || '',
+  name: u.name || q.get('n') || '',
+  mobile: u.mobile || '',
+  branch: u.branch || '',
+  repeat: q.get('r') === '1' || !!r.repeat
+};
+
+if (!data.code || !data.offer){
+  $('main').innerHTML = '<div class="empty"><h2>We couldn\'t find your coupon</h2><p>Open the spin wheel on this phone to play, or to see the coupon you already won.</p><a href="index (3).html">Go to the spin wheel</a></div>';
+} else {
+  const first = data.name.split(' ')[0];
+  setText('title', first ? `Thank you, ${first}! Your Christmas coupon is ready` : 'Thank you! Your Christmas coupon is ready');
+  if (data.repeat) setText('lede', 'This mobile number has already played. Here is the coupon it won. Save it on WhatsApp or show the code at any Maynee clinic.');
+  setText('offer', data.offer);
+  setText('detail', data.detail);
+  setText('code', data.code);
+  setText('valid', data.valid);
+  setText('valid2', data.valid);
+  if (data.name) setText('name', data.name); else { $('nameL').hidden = true; $('name').hidden = true; }
+  if (data.mobile) setText('mob', '+91 ' + data.mobile); else { $('mobL').hidden = true; $('mob').hidden = true; }
+
+  const msg = `Hi Maynee, here is my Christmas coupon.\nOffer: ${data.offer} ${data.detail}\nCode: ${data.code}\nValid till: ${data.valid}` +
+    (data.name ? `\nName: ${data.name}` : '') + (data.mobile ? `\nMobile: +91 ${data.mobile}` : '') + (data.branch ? `\nPreferred clinic: ${data.branch}` : '') +
+    `\nPlease help me book.`;
+  $('waBtn').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: 'xmas_thankyou_view', campaign: 'xmas_spin', offer: data.offer, code: data.code, repeat: data.repeat });
+  const track = evt => window.dataLayer.push({ event: evt, campaign: 'xmas_spin', code: data.code });
+  $('waBtn').addEventListener('click', () => track('xmas_whatsapp_claim'));
+  $('callBtn').addEventListener('click', () => track('xmas_call_click'));
+
+  $('copyBtn').addEventListener('click', () => {
+    const done = ok => { setText('copyTxt', ok ? 'Copied' : 'Copy code'); setText('status', ok ? `Code ${data.code} copied.` : `Copy didn't work here. Your code is ${data.code}.`); if (ok) setTimeout(() => setText('copyTxt', 'Copy code'), 2000); };
+    try { navigator.clipboard.writeText(data.code).then(() => { done(true); track('xmas_copy_code'); }, () => done(false)); }
+    catch(e){ done(false); }
+  });
+}
+}
+</script>
+<script>
+{
+/* Mild snowfall. Light, slow, behind the page. Off when the visitor prefers reduced motion. */
+const cv = document.getElementById('snow');
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (cv && cv.getContext && !reduce){
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, flakes = [], raf = 0, last = 0;
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const make = (top) => ({ x: rand(0, W), y: top ? rand(-H, 0) : rand(0, H), r: rand(0.8, 2.6), s: rand(14, 38), d: rand(0, Math.PI * 2), w: rand(0.3, 0.9), o: rand(0.35, 0.8) });
+  function size(){
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round(Math.min(70, Math.max(24, W * H / 16000)));
+    flakes = Array.from({ length: n }, () => make(false));
+  }
+  function frame(t){
+    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes){
+      f.y += f.s * dt; f.d += f.w * dt; f.x += Math.sin(f.d) * 0.35;
+      if (f.y > H + 4){ Object.assign(f, make(true)); f.y = -4; }
+      if (f.x > W + 4) f.x = -4; else if (f.x < -4) f.x = W + 4;
+      ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(frame);
+  }
+  const start = () => { if (!raf){ last = 0; raf = requestAnimationFrame(frame); } };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 150); });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  size(); start();
+}
+}
+</script>
+</body>
+</html>
