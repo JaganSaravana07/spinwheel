@@ -159,7 +159,8 @@ const data = {
   name: u.name || q.get('n') || '',
   mobile: u.mobile || '',
   branch: u.branch || '',
-  repeat: q.get('r') === '1' || !!r.repeat
+  repeat: q.get('r') === '1' || !!r.repeat,
+  second: q.get('s') === '1' || !!r.second
 };
 
 if (!data.code || !data.offer){
@@ -168,6 +169,7 @@ if (!data.code || !data.offer){
   const first = data.name.split(' ')[0];
   setText('title', first ? `Thank you, ${first}! Your Christmas coupon is ready` : 'Thank you! Your Christmas coupon is ready');
   if (data.repeat) setText('lede', 'This mobile number has already played. Here is the coupon it won. Save it on WhatsApp or show the code at any Maynee clinic.');
+  if (data.second) document.querySelector('.c-tag').textContent = 'Your second-chance Christmas offer';
   setText('offer', data.offer);
   setText('detail', data.detail);
   setText('code', data.code);
@@ -182,7 +184,7 @@ if (!data.code || !data.offer){
   $('waBtn').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: 'xmas_thankyou_view', campaign: 'xmas_spin', offer: data.offer, code: data.code, repeat: data.repeat });
+  window.dataLayer.push({ event: 'xmas_thankyou_view', campaign: 'xmas_spin', offer: data.offer, code: data.code, repeat: data.repeat, second_chance: data.second });
   const track = evt => window.dataLayer.push({ event: evt, campaign: 'xmas_spin', code: data.code });
   $('waBtn').addEventListener('click', () => track('xmas_whatsapp_claim'));
   $('callBtn').addEventListener('click', () => track('xmas_call_click'));
