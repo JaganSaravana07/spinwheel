@@ -103,6 +103,8 @@ footer a{color:#fff}
 .overlay{position:fixed;inset:0;background:rgba(6,14,32,.72);display:none;place-items:center;padding:16px;z-index:20}
 .overlay.show{display:grid}
 .overlay .panel{width:min(100%,440px);max-height:calc(100% - 32px);overflow:auto}
+.bonus{background:#fff4d6;border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:15px;color:var(--ink)}
+.bonus b{color:var(--red)}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--mist);color:var(--deep);font-size:22px;cursor:pointer}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:8px}.wheel-box{width:min(100%,440px)}}
 @media(max-width:600px){.how{grid-template-columns:minmax(0,1fr)}.brand span{display:none}h1{font-size:34px}.lede{font-size:16px}}
@@ -158,8 +160,8 @@ footer a{color:#fff}
       </div>
 
       <div id="stepSpin" hidden>
-        <h2>You're all set</h2>
-        <p class="hello">Hi <b id="helloName"></b>, tap <b>SPIN</b> on the wheel or the button below. The wheel stops on your Christmas offer.</p>
+        <h2 id="spinTitle">You're all set</h2>
+        <p class="hello" id="helloText">Hi <b id="helloName"></b>, tap <b>SPIN</b> on the wheel or the button below. The wheel stops on your Christmas offer.</p>
         <button class="btn btn-red" id="spinBtn" type="button">Spin the wheel</button>
         <p class="msg" id="spinMsg" role="alert"></p>
       </div>
@@ -200,14 +202,16 @@ const CONFIG = {
   // Keep this list identical to OFFERS in the Apps Script. weight = relative chance of winning.
   OFFERS: [
     {big:'50%',   small:'OFF',      label:'50% off',          detail:'on your next skin or hair treatment', weight:2},
-    {big:'15%',   small:'OFF',      label:'15% off',          detail:'on your next skin or hair treatment', weight:22},
-    {big:'20%',   small:'OFF',      label:'20% off',          detail:'on your next skin or hair treatment', weight:14},
-    {big:'₹500',  small:'OFF',      label:'₹500 off',         detail:'on a treatment package',             weight:12},
-    {big:'25%',   small:'OFF',      label:'25% off',          detail:'on your next skin or hair treatment', weight:8},
-    {big:'Free',  small:'ANALYSIS', label:'Free skin analysis',detail:'with a clinician at any Maynee clinic',weight:8},
+    {big:'40%',   small:'OFF',      label:'40% off',          detail:'on your next skin or hair treatment', weight:22},
+    {big:'20%',   small:'OFF',      label:'20% off',          detail:'on your next skin or hair treatment', weight:14, chance:true},
+    {big:'₹500',  small:'OFF',      label:'₹500 off',         detail:'on a treatment package',             weight:12, chance:true},
+    {big:'25%',   small:'OFF',      label:'25% off',          detail:'on your next skin or hair treatment', weight:8,  chance:true},
+    {big:'Free',  small:'ANALYSIS', label:'Free skin or hair analysis', detail:'with a clinician at any Maynee clinic', weight:8},
     {big:'30%',   small:'OFF',      label:'30% off',          detail:'on your next skin or hair treatment', weight:4},
     {big:'₹1000', small:'OFF',      label:'₹1,000 off',       detail:'on a treatment package',             weight:2}
   ],
+  // chance:true above = that offer unlocks a second spin, and the second spin always lands on SECOND_PRIZE.
+  SECOND_PRIZE: 0,              // position of "50% off" in OFFERS (0 = first). Keep in sync with Code.gs.
   BRANCHES: ['Porur','Nungambakkam','Velachery','OMR (Sholinganallur)','Ambattur','Madurai','Trichy','Coimbatore'],
   TERMS: [
     'One spin per mobile number. Entries with false details are not valid.',
@@ -299,6 +303,7 @@ function showResult(withOverlay){
 function thanksURL(){
   const q = new URLSearchParams({ c: result.code, o: result.label || CONFIG.OFFERS[result.index].label, d: result.detail || CONFIG.OFFERS[result.index].detail, v: result.validTill, n: (user.name || '').split(' ')[0] });
   if (result.repeat) q.set('r', '1');
+  if (result.second) q.set('s', '1');
   return CONFIG.THANKS_PAGE + '?' + q.toString();
 }
 function goThanks(){ location.href = thanksURL(); }
@@ -367,8 +372,67 @@ async function askServer(){
   const raw = await r.text();
   let j = null;
   try { j = JSON.parse(raw); } catch(e){ throw new Error('Apps Script did not return JSON (check "Who has access: Anyone" and redeploy). Got: ' + raw.slice(0, 120)); }
+  if (!j || (j.status !== 'ok' && j.status !== 'duplicate' && j.status !== 'second')) throw new Error('Apps Script error: ' + (j && j.message));
+  return { index: Number(j.offerIndex), code: String(j.code), validTill: String(j.validTill), repeat: j.status !== 'ok',
+           secondChance: j.status === 'second' || !!j.secondChance };
+}
+async function askSecond(){
+  const j = await postServer({ action: 'second', name: user.name, mobile: user.mobile, branch: user.branch });
   if (!j || (j.status !== 'ok' && j.status !== 'duplicate')) throw new Error('Apps Script error: ' + (j && j.message));
-  return { index: Number(j.offerIndex), code: String(j.code), validTill: String(j.validTill), repeat: j.status === 'duplicate' };
+  return { index: Number(j.offerIndex), code: String(j.code), validTill: String(j.validTill), repeat: j.status === 'duplicate', second: j.status === 'ok' };
+}
+
+/* ---- Second chance ---- */
+const pendingSecond = () => !!(result && result.secondChance && !result.second);
+function showSecondChance(withPopup){
+  const o = CONFIG.OFFERS[result.firstIndex != null ? result.firstIndex : result.index];
+  setStep(2);
+  $('hubSub').textContent = 'second chance';
+  $('spinTitle').textContent = 'Second chance unlocked';
+  $('helloText').innerHTML = `Hi <b>${esc(user.name.split(' ')[0])}</b>, you won <b>${esc(o.label)}</b> on your first spin. Tap <b>SPIN</b> to use your second chance and upgrade your offer.`;
+  $('spinBtn').textContent = 'Use my second chance'; $('spinBtn').disabled = false; $('hub').disabled = false;
+  if (withPopup){
+    $('ovBody').innerHTML = `<h2 id="winTitle">You won ${esc(o.label)}!</h2>
+      <div class="prize"><small>Your first spin</small><strong>${esc(o.label)}</strong><span>${esc(o.detail)}</span></div>
+      <p class="bonus"><b>Christmas bonus:</b> this offer unlocks a <b>second chance</b>. Spin once more to upgrade your offer.</p>
+      <button class="btn btn-red" type="button" id="secondBtn">Spin again</button>`;
+    $('overlay').classList.add('show');
+    $('secondBtn').addEventListener('click', () => {
+      $('overlay').classList.remove('show');
+      if (matchMedia('(max-width: 860px)').matches) document.querySelector('.wheel-box').scrollIntoView({ block: 'center' });
+      setTimeout(spinSecond, 250);
+    });
+    setTimeout(() => $('secondBtn').focus(), 50);
+  }
+}
+async function spinSecond(){
+  if (spinning || !pendingSecond()) return;
+  spinning = true; $('spinBtn').disabled = true; $('hub').disabled = true; $('spinMsg').textContent = '';
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startEngine();
+  let res = null, failed = false;
+  if (CONFIG.ENDPOINT){
+    try { res = await withTimeout(askSecond(), 12000); }
+    catch(e){ failed = true; console.error('[Maynee spin] Second chance NOT saved:', e && e.message); }
+  } else {
+    res = { index: CONFIG.SECOND_PRIZE, code: result.code, validTill: result.validTill, second: true, local: true };
+  }
+  if (failed){
+    stopEngineAt(((rot + 200) % 360), () => {
+      spinning = false; $('spinBtn').disabled = false; $('hub').disabled = false;
+      $('spinMsg').textContent = 'We could not connect just now. Please check your internet and tap Spin again.';
+    });
+    return;
+  }
+  const firstIndex = result.firstIndex != null ? result.firstIndex : result.index;
+  result = Object.assign({}, result, res, { firstIndex, secondChance: true, second: true });
+  if (!(result.index >= 0 && result.index < N)) result.index = CONFIG.SECOND_PRIZE;
+  stopEngineAt(targetAngle(result.index), () => {
+    spinning = false;
+    const o = CONFIG.OFFERS[result.index]; result.label = o.label; result.detail = o.detail;
+    save(); showResult(false);
+    track('xmas_second_chance_result', { offer: o.label, code: result.code, first: CONFIG.OFFERS[firstIndex].label });
+    setTimeout(goThanks, 1400);
+  });
 }
 
 async function spin(){
@@ -392,11 +456,15 @@ async function spin(){
   }
   result = res;
   if (!(result.index >= 0 && result.index < N)) result.index = 0;
+  if (result.local) result.secondChance = !!CONFIG.OFFERS[result.index].chance;
+  if (result.secondChance) result.firstIndex = result.index;
   stopEngineAt(targetAngle(result.index), () => {
     spinning = false;
     const o = CONFIG.OFFERS[result.index]; result.label = o.label; result.detail = o.detail;
-    save(); showResult(false);
-    track('xmas_spin_result', { offer: o.label, code: result.code, repeat: !!result.repeat, server: !result.local });
+    save();
+    track('xmas_spin_result', { offer: o.label, code: result.code, repeat: !!result.repeat, server: !result.local, second_chance: !!result.secondChance });
+    if (pendingSecond()){ showSecondChance(true); return; }
+    showResult(false);
     setTimeout(goThanks, 1400);
   });
 }
@@ -410,7 +478,10 @@ function init(){
   if (/[?&]reset=1/.test(location.search)){ try { localStorage.removeItem(STORE_KEY); } catch(e){} }
   if (!CONFIG.ENDPOINT) console.warn('[Maynee spin] CONFIG.ENDPOINT is empty: spins are not saved to Google Sheet.');
   const saved = load();
-  if (saved && saved.user && saved.result){ user = saved.user; result = saved.result; result.repeat = true; landOn(result.index); showResult(false); }
+  if (saved && saved.user && saved.result){
+    user = saved.user; result = saved.result; landOn(result.index);
+    if (pendingSecond()) showSecondChance(false); else { result.repeat = true; showResult(false); }
+  }
 
   const mob = $('fMobile'), hint = $('mobHint');
   mob.addEventListener('input', () => {
@@ -433,6 +504,13 @@ function init(){
       btn.disabled = true; btn.textContent = 'Checking…';
       try {
         const j = await withTimeout(postServer({ action: 'check', mobile }), 9000);
+        if (j && j.status === 'second'){
+          user = { name, mobile, branch: $('fBranch').value };
+          result = { index: Number(j.offerIndex) || 0, firstIndex: Number(j.offerIndex) || 0, code: String(j.code), validTill: String(j.validTill), secondChance: true };
+          save(); landOn(result.index); showSecondChance(true);
+          btn.disabled = false; btn.textContent = 'Unlock my spin';
+          return;
+        }
         if (j && j.status === 'duplicate'){
           user = { name, mobile, branch: $('fBranch').value };
           result = { index: Number(j.offerIndex) || 0, code: String(j.code), validTill: String(j.validTill), repeat: true };
@@ -450,10 +528,10 @@ function init(){
     if (matchMedia('(max-width: 860px)').matches) document.querySelector('.wheel-box').scrollIntoView({ block: 'center' });
     $('spinBtn').focus({ preventScroll: true });
   });
-  $('spinBtn').addEventListener('click', spin);
+  $('spinBtn').addEventListener('click', () => pendingSecond() ? spinSecond() : spin());
   $('hub').addEventListener('click', () => {
     if (!user){ $('panel').scrollIntoView({ block: 'start' }); setTimeout(() => $('fName').focus({ preventScroll: true }), 350); $('formMsg').textContent = 'Fill in your details to unlock your spin.'; return; }
-    spin();
+    if (pendingSecond()) spinSecond(); else spin();
   });
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-copy]');
@@ -463,7 +541,7 @@ function init(){
     }
     if (e.target.closest('[data-wa]')) track('xmas_whatsapp_claim', { code: result && result.code });
   });
-  const close = () => { $('overlay').classList.remove('show'); $('panel').scrollIntoView({ block: 'start' }); };
+  const close = () => { $('overlay').classList.remove('show'); $('panel').scrollIntoView({ block: 'start' }); if (pendingSecond()) $('spinBtn').focus({ preventScroll: true }); };
   $('closeOv').addEventListener('click', close);
   $('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('overlay').classList.contains('show')) close(); });
