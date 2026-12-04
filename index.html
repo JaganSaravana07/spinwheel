@@ -373,6 +373,7 @@ async function askServer(){
   let j = null;
   try { j = JSON.parse(raw); } catch(e){ throw new Error('Apps Script did not return JSON (check "Who has access: Anyone" and redeploy). Got: ' + raw.slice(0, 120)); }
   if (!j || (j.status !== 'ok' && j.status !== 'duplicate' && j.status !== 'second')) throw new Error('Apps Script error: ' + (j && j.message));
+  if (j.status === 'ok' && !('secondChance' in j)) console.error('[Maynee spin] Apps Script is an OLD version (no second-chance support). Deploy > Manage deployments > Edit > Version: New version.');
   return { index: Number(j.offerIndex), code: String(j.code), validTill: String(j.validTill), repeat: j.status !== 'ok',
            secondChance: j.status === 'second' || !!j.secondChance };
 }
